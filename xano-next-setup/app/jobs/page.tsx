@@ -16,6 +16,34 @@ import { getCurrentUser } from '@/app/actions/auth';
 import { SearchForm } from './components/search-form';
 import { JobCard } from './components/job-card';
 
+// Component to show search/filter information
+async function JobsListInfo({ searchParams }: { searchParams: Promise<any> }) {
+  const params = await searchParams;
+  const search = params.search;
+  const minSalary = params.min_salary;
+  const maxSalary = params.max_salary;
+
+  if (!search && !minSalary && !maxSalary) {
+    return "Showing all available jobs";
+  }
+
+  const filters = [];
+  if (search) filters.push(`search: "${search}"`);
+  if (minSalary) filters.push(`min salary: $${parseInt(minSalary).toLocaleString()}`);
+  if (maxSalary) filters.push(`max salary: $${parseInt(maxSalary).toLocaleString()}`);
+
+  return (
+    <div className="flex items-center gap-2">
+      <span>Filtered by:</span>
+      {filters.map((filter, index) => (
+        <Badge key={index} variant="secondary" className="text-xs">
+          {filter}
+        </Badge>
+      ))}
+    </div>
+  );
+}
+
 // Jobs list component
 async function JobsList({ searchParams }: { searchParams: Promise<any> }) {
   try {
@@ -32,25 +60,52 @@ async function JobsList({ searchParams }: { searchParams: Promise<any> }) {
     ]);
     
     if (!jobs || jobs.length === 0) {
+      const hasFilters = params.search || params.min_salary || params.max_salary;
+      
       return (
         <div className="text-center py-12">
           <Briefcase className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-          <h3 className="text-lg font-semibold mb-2">No jobs found</h3>
+          <h3 className="text-lg font-semibold mb-2">
+            {hasFilters ? 'No jobs match your filters' : 'No jobs found'}
+          </h3>
           <p className="text-muted-foreground mb-4">
-            Try adjusting your search criteria or check back later.
+            {hasFilters 
+              ? 'Try adjusting your search criteria or clearing some filters.'
+              : 'Check back later for new job opportunities.'
+            }
           </p>
-          <Button asChild>
-            <Link href="/jobs/post">
-              <Plus className="h-4 w-4 mr-2" />
-              Post a Job
-            </Link>
-          </Button>
+          {currentUser && (
+            <Button asChild>
+              <Link href="/jobs/post">
+                <Plus className="h-4 w-4 mr-2" />
+                Post a Job
+              </Link>
+            </Button>
+          )}
         </div>
       );
     }
 
     return (
       <div className="space-y-6">
+        {/* Post a Job button for authenticated users */}
+        {currentUser && (
+          <div className="flex justify-end">
+            <Button asChild>
+              <Link href="/jobs/post">
+                <Plus className="h-4 w-4 mr-2" />
+                Post a Job
+              </Link>
+            </Button>
+          </div>
+        )}
+        
+        {/* Results count */}
+        <div className="text-sm text-muted-foreground mb-4">
+          Found {jobs.length} job{jobs.length !== 1 ? 's' : ''}
+          {params.search && ` matching "${params.search}"`}
+        </div>
+        
         {jobs.map((job: any) => (
           <JobCard 
             key={job.id} 
@@ -105,14 +160,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         {/* Action Bar */}
         <div className="flex items-center justify-between">
           <div className="text-sm text-muted-foreground">
-            Showing all available jobs
+            <JobsListInfo searchParams={searchParams} />
           </div>
-          <Button asChild>
-            <Link href="/jobs/post">
-              <Plus className="h-4 w-4 mr-2" />
-              Post a Job
-            </Link>
-          </Button>
         </div>
 
         {/* Jobs List */}

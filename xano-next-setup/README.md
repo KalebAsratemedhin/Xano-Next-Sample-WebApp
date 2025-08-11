@@ -131,10 +131,10 @@ xano-next-setup/
 
 ## 💼 Jobs Feature
 
-1. **Browse Jobs**: View all available job listings
+1. **Browse Jobs**: View all available job listings (available to everyone)
 2. **Post Jobs**: Create new job postings (authenticated users only)
 3. **Edit Jobs**: Modify existing job postings (job owners only)
-4. **Delete Jobs**: Remove job postings (job owners only)
+4. **Delete Jobs**: Remove job postings with confirmation dialog (job owners only)
 5. **Job Details**: View comprehensive job information
 6. **Manage Jobs**: Edit or delete jobs you've posted
 7. **Search & Filter**: Find jobs by keywords and salary range
@@ -152,6 +152,32 @@ interface Job {
 ```
 
 **Note**: When creating a job, only `title`, `description`, and `salary` need to be provided. The `hirer_id` is automatically set to the current authenticated user's ID.
+
+### Access Control
+- **Public Access**: Anyone can browse and view job listings
+- **Authenticated Users**: Can post new jobs, edit/delete their own jobs
+- **Job Owners**: Full CRUD operations on their posted jobs
+- **Confirmation Dialogs**: Safe deletion with shadcn AlertDialog components
+
+### Search & Filtering
+The jobs feature includes powerful search and filtering capabilities that integrate with your Xano backend:
+
+- **Text Search**: Search jobs by title and description keywords
+- **Salary Range**: Filter by minimum and maximum salary
+- **Real-time Results**: Instant filtering with URL-based state management
+- **Filter Persistence**: Search parameters are maintained in the URL
+- **Clear Filters**: Easy reset of all applied filters
+- **Results Count**: Shows how many jobs match your criteria
+
+**Search Parameters**:
+- `search`: Text query for job title and description
+- `min_salary`: Minimum salary filter (USD)
+- `max_salary`: Maximum salary filter (USD)
+
+**Example API Call**:
+```
+GET /api/jobs?search=software&min_salary=50000&max_salary=100000
+```
 
 ## 🎨 UI Components
 

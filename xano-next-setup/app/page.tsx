@@ -12,8 +12,11 @@ import {
   Users,
   Lock
 } from 'lucide-react';
+import { getCurrentUser } from '@/app/actions/auth';
 
-export default function Home() {
+export default async function Home() {
+  const currentUser = await getCurrentUser();
+
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
       {/* Hero Section */}
@@ -37,9 +40,11 @@ export default function Home() {
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
-            <Button variant="outline" size="lg" className="text-lg px-8 py-6">
-              <Link href="/jobs/post">Post a Job</Link>
-            </Button>
+            {currentUser && (
+              <Button variant="outline" size="lg" className="text-lg px-8 py-6">
+                <Link href="/jobs/post">Post a Job</Link>
+              </Button>
+            )}
           </div>
         </div>
       </section>
@@ -132,11 +137,11 @@ export default function Home() {
                   <li className="flex items-center gap-2">
                     <CheckCircle className="h-4 w-4 text-green-500" />
                     Tailwind CSS Integration
-                  </li>
+          </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle className="h-4 w-4 text-green-500" />
                     Accessibility First
-                  </li>
+          </li>
                 </ul>
               </CardContent>
             </Card>

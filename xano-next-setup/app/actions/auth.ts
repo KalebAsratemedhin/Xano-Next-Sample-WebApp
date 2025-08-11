@@ -21,7 +21,7 @@ export async function login(credentials: LoginCredentials) {
     }
 
     const data = await response.json();
-    const token = data.token || data.access_token;
+    const token = data.token || data.authToken;
 
     if (!token) {
       throw new Error('No authentication token received');

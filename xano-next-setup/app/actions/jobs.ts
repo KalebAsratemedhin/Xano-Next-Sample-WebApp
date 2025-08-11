@@ -23,7 +23,7 @@ export async function getJobs(filters?: JobFilters) {
     let url = buildBaseApiUrl('job');
     const params = new URLSearchParams();
     
-    if (filters?.search) params.append('search', filters.search);
+    if (filters?.search) params.append('title', filters.search);
     if (filters?.min_salary) params.append('min_salary', filters.min_salary.toString());
     if (filters?.max_salary) params.append('max_salary', filters.max_salary.toString());
     
@@ -105,7 +105,6 @@ export async function createJob(jobData: Omit<CreateJobData, 'hirer_id'>) {
       hirer_id: currentUser.id
     };
     
-    console.log('Job data being sent:', jobDataWithHirer);
     
     const response = await fetch(buildBaseApiUrl('job'), {
       method: 'POST',
